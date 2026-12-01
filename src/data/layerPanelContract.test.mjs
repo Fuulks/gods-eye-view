@@ -103,6 +103,13 @@ test(
     const lifetime = new AbortController();
     const sources = createStandaloneLayerSources();
     sources['air-quality'] = { getSnapshot: async () => [] };
+    // Fork-only: with the hub unreachable the layer's refresh reports failure,
+    // so a reachable-but-empty hub stands in for it.
+    sources.hub = {
+      listLayers: async () => [],
+      getStations: async () => ({ origin: 'live', rows: [] }),
+      subscribe: () => () => {},
+    };
     const catalog = createApplicationCatalog({
       sources,
       signal: lifetime.signal,
